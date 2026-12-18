@@ -24,7 +24,7 @@ export async function createActivity(input: unknown) {
     || type.trim().length === 0
     || typeof minutes !== 'number'
     || !Number.isFinite(minutes)
-    || minutes <= 0
+    || minutes < 1
   ) {
     throw Object.assign(new Error('Invalid activity'), { status: 400 });
   }
