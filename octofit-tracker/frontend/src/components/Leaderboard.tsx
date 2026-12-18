@@ -1,11 +1,31 @@
+import { useEffect, useState } from 'react';
+import { getJson } from '../api/client.js';
 import { CapabilityCard } from './CapabilityCard.js';
-import { useApiData } from '../hooks/useApiData.js';
 
 type LeaderboardEntry = { teamName: string; totalPoints: number; rank: number };
 
 export default function Leaderboard() {
-  const { data, loading, error } = useApiData<{ leaderboard: LeaderboardEntry[] }>('/api/leaderboard');
-  const leaderboard = data?.leaderboard ?? [];
+  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    getJson<{ leaderboard: LeaderboardEntry[] }>('/api/leaderboard')
+      .then(({ leaderboard: result }) => {
+        if (active) setLeaderboard(result);
+      })
+      .catch(() => {
+        if (active) setError(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <CapabilityCard

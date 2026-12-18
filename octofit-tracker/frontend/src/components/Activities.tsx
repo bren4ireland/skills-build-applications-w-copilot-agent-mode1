@@ -1,11 +1,31 @@
+import { useEffect, useState } from 'react';
+import { getJson } from '../api/client.js';
 import { CapabilityCard } from './CapabilityCard.js';
-import { useApiData } from '../hooks/useApiData.js';
 
 type Activity = { type: string; minutes: number; points: number };
 
 export default function Activities() {
-  const { data, loading, error } = useApiData<{ activities: Activity[] }>('/api/activities');
-  const activities = data?.activities ?? [];
+  const [activities, setActivities] = useState<Activity[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    getJson<{ activities: Activity[] }>('/api/activities')
+      .then(({ activities: result }) => {
+        if (active) setActivities(result);
+      })
+      .catch(() => {
+        if (active) setError(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <CapabilityCard
